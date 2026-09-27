@@ -1,5 +1,5 @@
+const { fullEmoji } = require('@mdit/plugin-emoji');
 const MarkdownIt = require('markdown-it');
-const emojiPlugin = require('markdown-it-emoji');
 
 const { resolveHighlighter } = require('./highlight.js');
 const { sanitize } = require('./xss.js');
@@ -26,11 +26,11 @@ const getMarkdownParser = async (markdown = {}) => {
     html: true,
   });
 
-  const { emoji, tex, mathjax, katex, sub, sup } = plugin;
+  const { emoji, tex, mathjax, katex, sub, sup, spoiler } = plugin;
 
   // parse emoji
   if (emoji !== false) {
-    markdownIt.use(emojiPlugin.full, typeof emoji === 'object' ? emoji : {});
+    markdownIt.use(fullEmoji, typeof emoji === 'object' ? emoji : {});
   }
 
   // parse sub
@@ -43,6 +43,12 @@ const getMarkdownParser = async (markdown = {}) => {
   if (sup !== false) {
     const { sup } = await import('@mdit/plugin-sup');
     markdownIt.use(sup);
+  }
+
+  // parse spoiler
+  if (spoiler !== false) {
+    const { spoiler: spoilerPlugin } = await import('@mdit/plugin-spoiler');
+    markdownIt.use(spoilerPlugin, typeof spoiler === 'object' ? spoiler : {});
   }
 
   // parse tex
