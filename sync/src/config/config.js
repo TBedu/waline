@@ -12,6 +12,7 @@ const {
   POSTGRES_PASSWORD,
   MONGO_DB,
   MONGO_PASSWORD,
+  MONGO_URI,
   FORBIDDEN_WORDS,
   TCB_ENV,
   TENCENTCLOUD_SECRETKEY,
@@ -19,6 +20,7 @@ const {
   SECURE_DOMAINS,
   DISABLE_USERAGENT,
   DISABLE_REGION,
+  DISABLE_AUTHOR_NOTIFY,
   AVATAR_PROXY,
   GITHUB_TOKEN,
   OAUTH_URL,
@@ -55,9 +57,12 @@ let jwtKey = JWT_TOKEN;
 if (LEAN_KEY) {
   storage = 'leancloud';
   jwtKey ||= LEAN_KEY;
-} else if (MONGO_DB) {
+} else if (MONGO_DB || MONGO_URI) {
   storage = 'mongodb';
   jwtKey ||= MONGO_PASSWORD;
+  if (MONGO_URI && !jwtKey) {
+    throw new Error('JWT_TOKEN is required when using MONGO_URI without MONGO_PASSWORD.');
+  }
 } else if (PG_DB || POSTGRES_DATABASE) {
   storage = 'postgresql';
   jwtKey ||= PG_PASSWORD || POSTGRES_PASSWORD;
@@ -120,6 +125,7 @@ module.exports = {
   secureDomains: SECURE_DOMAINS ? SECURE_DOMAINS.split(/\s*,\s*/u) : null,
   disableUserAgent: DISABLE_USERAGENT && !isFalse(DISABLE_USERAGENT),
   disableRegion: DISABLE_REGION && !isFalse(DISABLE_REGION),
+  disableAuthorNotify: DISABLE_AUTHOR_NOTIFY && !isFalse(DISABLE_AUTHOR_NOTIFY),
   levels: !LEVELS || isFalse(LEVELS) ? false : LEVELS.split(/\s*,\s*/u).map(Number),
   likeIncMax: Number(LIKE_INC_MAX || 1),
 
